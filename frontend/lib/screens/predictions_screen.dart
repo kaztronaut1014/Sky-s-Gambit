@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../animations/animated_widgets.dart';
+import '../animations/app_motion.dart';
 import '../data/mock_ui_data.dart';
 import '../models/ui_models.dart';
 import '../theme/app_colors.dart';
@@ -85,6 +87,7 @@ class _PredictionsScreenState extends State<PredictionsScreen> {
             // 4 filter tabs
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
+              clipBehavior: Clip.none,
               child: Row(
                 children: List.generate(_tabs.length, (i) {
                   final selected = _tabIndex == i;
@@ -95,25 +98,47 @@ class _PredictionsScreenState extends State<PredictionsScreen> {
 
                   return Padding(
                     padding: const EdgeInsets.only(right: AppSpacing.sm),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(999),
-                      onTap: () => setState(() => _tabIndex = i),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: bg,
+                    child: BounceTap(
+                      pressedScale: 0.92,
+                      haptic: true,
+                      child: AnimatedScale(
+                        scale: selected ? 1.04 : 1.0,
+                        duration: AppMotion.fast,
+                        curve: AppMotion.bounce,
+                        child: InkWell(
                           borderRadius: BorderRadius.circular(999),
-                          border: Border.all(
-                            color: selected ? c.brandPrimary : c.borderDefault,
+                          onTap: () => setState(() => _tabIndex = i),
+                          child: AnimatedContainer(
+                            duration: AppMotion.fast,
+                            curve: AppMotion.snappy,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: bg,
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(
+                                color: selected ? c.brandPrimary : c.borderDefault,
+                              ),
+                              boxShadow: selected
+                                  ? [
+                                      BoxShadow(
+                                        color: c.brandPrimary
+                                            .withValues(alpha: 0.25),
+                                        blurRadius: 8,
+                                        offset: const Offset(0, 3),
+                                      ),
+                                    ]
+                                  : const [],
+                            ),
+                            child: AnimatedDefaultTextStyle(
+                              duration: AppMotion.fast,
+                              style: AppTypography.labelBadge(fg)
+                                  .copyWith(fontSize: 12),
+                              child: Text(_tabs[i]),
+                            ),
                           ),
-                        ),
-                        child: Text(
-                          _tabs[i],
-                          style: AppTypography.labelBadge(fg)
-                              .copyWith(fontSize: 12),
                         ),
                       ),
                     ),
@@ -138,24 +163,29 @@ class _PredictionsScreenState extends State<PredictionsScreen> {
                 },
               )
             else
-              ...items.map(
-                (item) => Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                  child: _PredictionCard(
-                    item: item,
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => SettlementResultScreen(
-                            initialOutcome:
-                                item.outcome ?? SettlementOutcome.win,
+              ...List.generate(items.length, (index) {
+                final item = items[index];
+                return StaggeredEntrance(
+                  key: ValueKey('pred-$_tabIndex-${item.id}'),
+                  index: index,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                    child: _PredictionCard(
+                      item: item,
+                      onTap: () {
+                        Navigator.of(context).push(
+                          AppPageRoute(
+                            builder: (_) => SettlementResultScreen(
+                              initialOutcome:
+                                  item.outcome ?? SettlementOutcome.win,
+                            ),
                           ),
-                        ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
-                ),
-              ),
+                );
+              }),
           ],
         ),
       ),
@@ -204,44 +234,47 @@ class _PredictionCard extends StatelessWidget {
         statusHint = 'Bản nháp';
     }
 
-    return Container(
-      decoration: BoxDecoration(
-        color: c.bgSurface,
-        borderRadius: AppSpacing.brLg,
-        border: Border.all(color: c.borderDefault),
-      ),
-      child: InkWell(
-        borderRadius: AppSpacing.brLg,
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  TopicTag(topic: item.topic, regionLabel: item.region),
-                  StatusBadge(status: item.status),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                item.questionSummary,
-                style: AppTypography.titleCard(c.textPrimary),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                'Chọn: ${item.selectedOption} · Đặt ${item.pointsStaked} đ · Odds ${item.lockedOdds.toStringAsFixed(1)}×',
-                style: AppTypography.caption(c.textSecondary),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                statusHint,
-                style: AppTypography.labelBadge(statusHintColor)
-                    .copyWith(fontSize: 12),
-              ),
-            ],
+    return BounceTap(
+      pressedScale: 0.98,
+      child: Container(
+        decoration: BoxDecoration(
+          color: c.bgSurface,
+          borderRadius: AppSpacing.brLg,
+          border: Border.all(color: c.borderDefault),
+        ),
+        child: InkWell(
+          borderRadius: AppSpacing.brLg,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    TopicTag(topic: item.topic, regionLabel: item.region),
+                    StatusBadge(status: item.status),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  item.questionSummary,
+                  style: AppTypography.titleCard(c.textPrimary),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  'Chọn: ${item.selectedOption} · Đặt ${item.pointsStaked} đ · Odds ${item.lockedOdds.toStringAsFixed(1)}×',
+                  style: AppTypography.caption(c.textSecondary),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  statusHint,
+                  style: AppTypography.labelBadge(statusHintColor)
+                      .copyWith(fontSize: 12),
+                ),
+              ],
+            ),
           ),
         ),
       ),

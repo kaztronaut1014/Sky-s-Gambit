@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../animations/animated_widgets.dart';
+import '../animations/app_motion.dart';
 import '../models/ui_models.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
@@ -57,8 +59,12 @@ class StatusBadge extends StatelessWidget {
     }
 
     final text = showVietnameseLabel ? '$code · $viLabel' : code;
+    final isLive =
+        status == MarketStatus.open || status == MarketStatus.resolving;
 
-    return Container(
+    return AnimatedContainer(
+      duration: AppMotion.normal,
+      curve: AppMotion.snappy,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: bg,
@@ -67,15 +73,12 @@ class StatusBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 6,
-            height: 6,
-            decoration: BoxDecoration(
-              color: fg,
-              shape: BoxShape.circle,
-            ),
+          PulseDot(
+            color: fg,
+            size: 6,
+            animate: isLive,
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 5),
           Text(
             text,
             style: AppTypography.labelBadge(fg),

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../animations/animated_widgets.dart';
+import '../../animations/app_motion.dart';
 import '../../data/mock_ui_data.dart';
 import '../../models/ui_models.dart';
 import '../../theme/app_colors.dart';
@@ -154,8 +156,10 @@ class _ConfirmPredictionSheetState extends State<ConfirmPredictionSheet> {
                     'Số điểm đặt',
                     style: AppTypography.body(c.textSecondary),
                   ),
-                  Text(
-                    '${CoinBadge.formatPoints(_selectedPoints)} điểm',
+                  AnimatedCounterText(
+                    value: _selectedPoints,
+                    duration: AppMotion.normal,
+                    formatter: (v) => '${CoinBadge.formatPoints(v)} điểm',
                     style: AppTypography.h2(c.textPrimary).copyWith(
                       fontSize: 16,
                     ),
@@ -177,26 +181,39 @@ class _ConfirmPredictionSheetState extends State<ConfirmPredictionSheet> {
                     padding: EdgeInsets.only(
                       right: preset != null ? AppSpacing.sm : 0,
                     ),
-                    child: InkWell(
-                      borderRadius: AppSpacing.brSm,
-                      onTap: _isSubmitting
-                          ? null
-                          : () => setState(() => _selectedPoints = val),
-                      child: Container(
-                        height: 36,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: selected ? c.brandSoft : c.bgSurfaceAlt,
+                    child: BounceTap(
+                      enabled: !_isSubmitting,
+                      pressedScale: 0.91,
+                      haptic: true,
+                      child: AnimatedScale(
+                        scale: selected ? 1.04 : 1.0,
+                        duration: AppMotion.fast,
+                        curve: AppMotion.bounce,
+                        child: InkWell(
                           borderRadius: AppSpacing.brSm,
-                          border: Border.all(
-                            color: selected ? c.brandPrimary : c.borderDefault,
+                          onTap: _isSubmitting
+                              ? null
+                              : () => setState(() => _selectedPoints = val),
+                          child: AnimatedContainer(
+                            duration: AppMotion.fast,
+                            curve: AppMotion.snappy,
+                            height: 36,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: selected ? c.brandSoft : c.bgSurfaceAlt,
+                              borderRadius: AppSpacing.brSm,
+                              border: Border.all(
+                                color: selected ? c.brandPrimary : c.borderDefault,
+                                width: selected ? 1.4 : 1,
+                              ),
+                            ),
+                            child: Text(
+                              label,
+                              style: AppTypography.labelBadge(
+                                selected ? c.brandPrimary : c.textSecondary,
+                              ).copyWith(fontSize: 12),
+                            ),
                           ),
-                        ),
-                        child: Text(
-                          label,
-                          style: AppTypography.labelBadge(
-                            selected ? c.brandPrimary : c.textSecondary,
-                          ).copyWith(fontSize: 12),
                         ),
                       ),
                     ),
@@ -229,8 +246,10 @@ class _ConfirmPredictionSheetState extends State<ConfirmPredictionSheet> {
                         'Tổng nhận về nếu đúng',
                         style: AppTypography.bodyStrong(c.statusOpen),
                       ),
-                      Text(
-                        '${CoinBadge.formatPoints(totalPayout)} điểm',
+                      AnimatedCounterText(
+                        value: totalPayout,
+                        duration: AppMotion.normal,
+                        formatter: (v) => '${CoinBadge.formatPoints(v)} điểm',
                         style: AppTypography.h2(c.statusOpen).copyWith(
                           fontSize: 17,
                         ),
@@ -238,8 +257,12 @@ class _ConfirmPredictionSheetState extends State<ConfirmPredictionSheet> {
                     ],
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    'Lãi ròng: +${CoinBadge.formatPoints(netProfit)} điểm · Tỷ lệ khóa cố định sau khi xác nhận',
+                  AnimatedCounterText(
+                    value: netProfit,
+                    duration: AppMotion.normal,
+                    popOnChange: false,
+                    formatter: (v) =>
+                        'Lãi ròng: +${CoinBadge.formatPoints(v)} điểm · Tỷ lệ khóa cố định sau khi xác nhận',
                     style: AppTypography.caption(
                       c.statusOpen.withValues(alpha: 0.9),
                     ),

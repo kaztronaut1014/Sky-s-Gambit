@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../animations/animated_widgets.dart';
 import '../models/ui_models.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
@@ -225,62 +226,67 @@ class _AdminMiniScreenState extends State<AdminMiniScreen> {
                 const SizedBox(height: AppSpacing.md),
                 ...List.generate(_sessions.length, (index) {
                   final row = _sessions[index];
-                  return Padding(
-                    padding: EdgeInsets.only(
-                      bottom: index < _sessions.length - 1 ? AppSpacing.md : 0,
-                    ),
-                    child: Container(
-                      padding: const EdgeInsets.all(AppSpacing.md),
-                      decoration: BoxDecoration(
-                        color: c.bgSurfaceAlt,
-                        borderRadius: AppSpacing.brMd,
-                        border: Border.all(color: c.borderDefault),
+                  return StaggeredEntrance(
+                    key: ValueKey('session-${row.title}'),
+                    index: index,
+                    offset: const Offset(0, 12),
+                    child: Padding(
+                      padding: EdgeInsets.only(
+                        bottom: index < _sessions.length - 1 ? AppSpacing.md : 0,
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  row.title,
-                                  style: AppTypography.bodyStrong(c.textPrimary),
+                      child: Container(
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        decoration: BoxDecoration(
+                          color: c.bgSurfaceAlt,
+                          borderRadius: AppSpacing.brMd,
+                          border: Border.all(color: c.borderDefault),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    row.title,
+                                    style: AppTypography.bodyStrong(c.textPrimary),
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: AppSpacing.sm),
-                              StatusBadge(status: row.status),
-                            ],
-                          ),
-                          const SizedBox(height: AppSpacing.sm),
-                          Wrap(
-                            spacing: AppSpacing.sm,
-                            runSpacing: AppSpacing.xs,
-                            children: [
-                              _LifecycleChip(
-                                label: 'Khóa (LOCKED)',
-                                color: c.statusWarn,
-                                onTap: () => setState(
-                                  () => row.status = MarketStatus.locked,
+                                const SizedBox(width: AppSpacing.sm),
+                                StatusBadge(status: row.status),
+                              ],
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            Wrap(
+                              spacing: AppSpacing.sm,
+                              runSpacing: AppSpacing.xs,
+                              children: [
+                                _LifecycleChip(
+                                  label: 'Khóa (LOCKED)',
+                                  color: c.statusWarn,
+                                  onTap: () => setState(
+                                    () => row.status = MarketStatus.locked,
+                                  ),
                                 ),
-                              ),
-                              _LifecycleChip(
-                                label: 'Đối soát (SETTLED)',
-                                color: c.brandPrimary,
-                                onTap: () => setState(
-                                  () => row.status = MarketStatus.settled,
+                                _LifecycleChip(
+                                  label: 'Đối soát (SETTLED)',
+                                  color: c.brandPrimary,
+                                  onTap: () => setState(
+                                    () => row.status = MarketStatus.settled,
+                                  ),
                                 ),
-                              ),
-                              _LifecycleChip(
-                                label: 'VOID hoàn tiền',
-                                color: c.statusError,
-                                onTap: () => setState(
-                                  () => row.status = MarketStatus.voided,
+                                _LifecycleChip(
+                                  label: 'VOID hoàn tiền',
+                                  color: c.statusError,
+                                  onTap: () => setState(
+                                    () => row.status = MarketStatus.voided,
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                        ],
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   );
@@ -354,7 +360,11 @@ class _CounterTile extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Text('$count', style: AppTypography.h1(color)),
+          AnimatedCounterText(
+            value: count,
+            formatter: (v) => '$v',
+            style: AppTypography.h1(color),
+          ),
           const SizedBox(height: 2),
           Text(label, style: AppTypography.labelBadge(c.textSecondary)),
         ],
@@ -424,19 +434,23 @@ class _LifecycleChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: AppSpacing.brSm,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.14),
-          borderRadius: AppSpacing.brSm,
-          border: Border.all(color: color.withValues(alpha: 0.45)),
-        ),
-        child: Text(
-          label,
-          style: AppTypography.labelBadge(color),
+    return BounceTap(
+      pressedScale: 0.92,
+      haptic: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: AppSpacing.brSm,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.14),
+            borderRadius: AppSpacing.brSm,
+            border: Border.all(color: color.withValues(alpha: 0.45)),
+          ),
+          child: Text(
+            label,
+            style: AppTypography.labelBadge(color),
+          ),
         ),
       ),
     );

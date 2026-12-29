@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../animations/animated_widgets.dart';
+import '../animations/app_motion.dart';
 import '../data/mock_ui_data.dart';
 import '../models/ui_models.dart';
 import '../theme/app_colors.dart';
@@ -42,7 +44,7 @@ class UiPreviewMenuScreen extends StatelessWidget {
         icon: Icons.dashboard_customize_outlined,
         onOpen: (ctx) => Navigator.push(
           ctx,
-          MaterialPageRoute(
+          AppPageRoute(
             builder: (_) => MainShellScreen(themeNotifier: themeNotifier),
           ),
         ),
@@ -55,7 +57,7 @@ class UiPreviewMenuScreen extends StatelessWidget {
         icon: Icons.home_outlined,
         onOpen: (ctx) => Navigator.push(
           ctx,
-          MaterialPageRoute(
+          AppPageRoute(
             builder: (_) => MainShellScreen(
               initialIndex: 0,
               themeNotifier: themeNotifier,
@@ -71,7 +73,7 @@ class UiPreviewMenuScreen extends StatelessWidget {
         icon: Icons.analytics_outlined,
         onOpen: (ctx) => Navigator.push(
           ctx,
-          MaterialPageRoute(
+          AppPageRoute(
             builder: (_) => MarketDetailScreen(
               market: MockUiData.markets.first,
             ),
@@ -98,7 +100,7 @@ class UiPreviewMenuScreen extends StatelessWidget {
         icon: Icons.receipt_long_outlined,
         onOpen: (ctx) => Navigator.push(
           ctx,
-          MaterialPageRoute(
+          AppPageRoute(
             builder: (_) => MainShellScreen(
               initialIndex: 1,
               themeNotifier: themeNotifier,
@@ -114,7 +116,7 @@ class UiPreviewMenuScreen extends StatelessWidget {
         icon: Icons.verified_outlined,
         onOpen: (ctx) => Navigator.push(
           ctx,
-          MaterialPageRoute(
+          AppPageRoute(
             builder: (_) => const SettlementResultScreen(),
           ),
         ),
@@ -127,7 +129,7 @@ class UiPreviewMenuScreen extends StatelessWidget {
         icon: Icons.notifications_none_rounded,
         onOpen: (ctx) => Navigator.push(
           ctx,
-          MaterialPageRoute(
+          AppPageRoute(
             builder: (_) => const NotificationsScreen(),
           ),
         ),
@@ -140,7 +142,7 @@ class UiPreviewMenuScreen extends StatelessWidget {
         icon: Icons.account_balance_wallet_outlined,
         onOpen: (ctx) => Navigator.push(
           ctx,
-          MaterialPageRoute(
+          AppPageRoute(
             builder: (_) => MainShellScreen(
               initialIndex: 2,
               themeNotifier: themeNotifier,
@@ -156,7 +158,7 @@ class UiPreviewMenuScreen extends StatelessWidget {
         icon: Icons.login_rounded,
         onOpen: (ctx) => Navigator.push(
           ctx,
-          MaterialPageRoute(
+          AppPageRoute(
             builder: (_) => AuthScreen(themeNotifier: themeNotifier),
           ),
         ),
@@ -169,7 +171,7 @@ class UiPreviewMenuScreen extends StatelessWidget {
         icon: Icons.location_city_outlined,
         onOpen: (ctx) => Navigator.push(
           ctx,
-          MaterialPageRoute(
+          AppPageRoute(
             builder: (_) => OnboardingRegionScreen(themeNotifier: themeNotifier),
           ),
         ),
@@ -182,7 +184,7 @@ class UiPreviewMenuScreen extends StatelessWidget {
         icon: Icons.person_outline_rounded,
         onOpen: (ctx) => Navigator.push(
           ctx,
-          MaterialPageRoute(
+          AppPageRoute(
             builder: (_) => MainShellScreen(
               initialIndex: 3,
               themeNotifier: themeNotifier,
@@ -198,7 +200,7 @@ class UiPreviewMenuScreen extends StatelessWidget {
         icon: Icons.emoji_events_outlined,
         onOpen: (ctx) => Navigator.push(
           ctx,
-          MaterialPageRoute(
+          AppPageRoute(
             builder: (_) => const LeaderboardScreen(),
           ),
         ),
@@ -211,7 +213,7 @@ class UiPreviewMenuScreen extends StatelessWidget {
         icon: Icons.admin_panel_settings_outlined,
         onOpen: (ctx) => Navigator.push(
           ctx,
-          MaterialPageRoute(
+          AppPageRoute(
             builder: (_) => const AdminMiniScreen(),
           ),
         ),
@@ -225,23 +227,35 @@ class UiPreviewMenuScreen extends StatelessWidget {
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: AppSpacing.md),
-            child: TextButton.icon(
-              onPressed: () => _toggleTheme(context),
-              style: TextButton.styleFrom(
-                backgroundColor: c.brandSoft,
-                foregroundColor: c.brandPrimary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(999),
+            child: BounceTap(
+              pressedScale: 0.93,
+              haptic: true,
+              child: TextButton.icon(
+                onPressed: () => _toggleTheme(context),
+                style: TextButton.styleFrom(
+                  backgroundColor: c.brandSoft,
+                  foregroundColor: c.brandPrimary,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(999),
+                  ),
                 ),
-              ),
-              icon: Icon(
-                isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-                size: 18,
-              ),
-              label: Text(
-                isDark ? 'Sang Light' : 'Sang Dark',
-                style: AppTypography.labelBadge(c.brandPrimary)
-                    .copyWith(fontSize: 12),
+                icon: AnimatedSwitcher(
+                  duration: AppMotion.normal,
+                  transitionBuilder: (child, anim) => RotationTransition(
+                    turns: Tween<double>(begin: 0.75, end: 1.0).animate(anim),
+                    child: FadeTransition(opacity: anim, child: child),
+                  ),
+                  child: Icon(
+                    isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+                    key: ValueKey(isDark),
+                    size: 18,
+                  ),
+                ),
+                label: Text(
+                  isDark ? 'Sang Light' : 'Sang Dark',
+                  style: AppTypography.labelBadge(c.brandPrimary)
+                      .copyWith(fontSize: 12),
+                ),
               ),
             ),
           ),
@@ -288,74 +302,83 @@ class UiPreviewMenuScreen extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
 
-          ...items.map(
-            (item) => Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: c.bgSurface,
-                  borderRadius: AppSpacing.brLg,
-                  border: Border.all(color: c.borderDefault),
-                ),
-                child: ListTile(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: AppSpacing.brLg,
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
-                    vertical: 6,
-                  ),
-                  leading: Container(
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: c.brandSoft,
-                      borderRadius: AppSpacing.brMd,
+          ...List.generate(items.length, (index) {
+            final item = items[index];
+            return StaggeredEntrance(
+              index: index,
+              offset: const Offset(0, 14),
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: BounceTap(
+                  pressedScale: 0.975,
+                  child: Material(
+                    color: c.bgSurface,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: AppSpacing.brLg,
+                      side: BorderSide(color: c.borderDefault),
                     ),
-                    child: Icon(item.icon, color: c.brandPrimary, size: 22),
-                  ),
-                  title: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
+                    clipBehavior: Clip.antiAlias,
+                    child: ListTile(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: AppSpacing.brLg,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.lg,
+                        vertical: 6,
+                      ),
+                      leading: Container(
+                        width: 42,
+                        height: 42,
                         decoration: BoxDecoration(
-                          color: c.bgSurfaceAlt,
-                          borderRadius: BorderRadius.circular(4),
+                          color: c.brandSoft,
+                          borderRadius: AppSpacing.brMd,
                         ),
+                        child: Icon(item.icon, color: c.brandPrimary, size: 22),
+                      ),
+                      title: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: c.bgSurfaceAlt,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Text(
+                              '${item.number} · ${item.group}',
+                              style: AppTypography.labelBadge(c.textSecondary)
+                                  .copyWith(fontSize: 10),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              item.title,
+                              style: AppTypography.bodyStrong(c.textPrimary),
+                            ),
+                          ),
+                        ],
+                      ),
+                      subtitle: Padding(
+                        padding: const EdgeInsets.only(top: 4),
                         child: Text(
-                          '${item.number} · ${item.group}',
-                          style: AppTypography.labelBadge(c.textSecondary)
-                              .copyWith(fontSize: 10),
+                          item.subtitle,
+                          style: AppTypography.caption(c.textSecondary),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          item.title,
-                          style: AppTypography.bodyStrong(c.textPrimary),
-                        ),
+                      trailing: Icon(
+                        Icons.chevron_right_rounded,
+                        color: c.textSecondary,
                       ),
-                    ],
-                  ),
-                  subtitle: Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(
-                      item.subtitle,
-                      style: AppTypography.caption(c.textSecondary),
+                      onTap: () => item.onOpen(context),
                     ),
                   ),
-                  trailing: Icon(
-                    Icons.chevron_right_rounded,
-                    color: c.textSecondary,
-                  ),
-                  onTap: () => item.onOpen(context),
                 ),
               ),
-            ),
-          ),
+            );
+          }),
         ],
       ),
     );

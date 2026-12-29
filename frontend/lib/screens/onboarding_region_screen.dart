@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../animations/animated_widgets.dart';
+import '../animations/app_motion.dart';
 import '../data/mock_ui_data.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
@@ -92,51 +94,70 @@ class _OnboardingRegionScreenState extends State<OnboardingRegionScreen> {
                     final region = filteredRegions[index];
                     final selected = _selectedId == region.id;
 
-                    return InkWell(
-                      borderRadius: AppSpacing.brLg,
-                      onTap: () => setState(() => _selectedId = region.id),
-                      child: Container(
-                        padding: const EdgeInsets.all(AppSpacing.lg),
-                        decoration: BoxDecoration(
-                          color: selected ? c.brandSoft : c.bgSurface,
+                    return StaggeredEntrance(
+                      key: ValueKey('region-${region.id}'),
+                      index: index,
+                      offset: const Offset(0, 14),
+                      child: BounceTap(
+                        pressedScale: 0.97,
+                        haptic: true,
+                        child: InkWell(
                           borderRadius: AppSpacing.brLg,
-                          border: Border.all(
-                            color: selected ? c.brandPrimary : c.borderDefault,
-                            width: selected ? 1.5 : 1,
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    region.name,
-                                    style: AppTypography.titleCard(
-                                      selected
-                                          ? c.brandPrimary
-                                          : c.textPrimary,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    region.stationDesc,
-                                    style: AppTypography.caption(
-                                      c.textSecondary,
-                                    ),
-                                  ),
-                                ],
+                          onTap: () => setState(() => _selectedId = region.id),
+                          child: AnimatedContainer(
+                            duration: AppMotion.fast,
+                            curve: AppMotion.snappy,
+                            padding: const EdgeInsets.all(AppSpacing.lg),
+                            decoration: BoxDecoration(
+                              color: selected ? c.brandSoft : c.bgSurface,
+                              borderRadius: AppSpacing.brLg,
+                              border: Border.all(
+                                color: selected ? c.brandPrimary : c.borderDefault,
+                                width: selected ? 1.5 : 1,
                               ),
                             ),
-                            Icon(
-                              selected
-                                  ? Icons.radio_button_checked_rounded
-                                  : Icons.radio_button_off_rounded,
-                              color:
-                                  selected ? c.brandPrimary : c.textSecondary,
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        region.name,
+                                        style: AppTypography.titleCard(
+                                          selected
+                                              ? c.brandPrimary
+                                              : c.textPrimary,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        region.stationDesc,
+                                        style: AppTypography.caption(
+                                          c.textSecondary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                AnimatedSwitcher(
+                                  duration: AppMotion.fast,
+                                  switchInCurve: AppMotion.bounce,
+                                  transitionBuilder: (child, anim) =>
+                                      ScaleTransition(scale: anim, child: child),
+                                  child: Icon(
+                                    selected
+                                        ? Icons.radio_button_checked_rounded
+                                        : Icons.radio_button_off_rounded,
+                                    key: ValueKey('${region.id}-$selected'),
+                                    color: selected
+                                        ? c.brandPrimary
+                                        : c.textSecondary,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
+                          ),
                         ),
                       ),
                     );
@@ -159,7 +180,7 @@ class _OnboardingRegionScreenState extends State<OnboardingRegionScreen> {
                     Navigator.of(context).pop(shortDisplay);
                   } else {
                     Navigator.of(context).pushReplacement(
-                      MaterialPageRoute(
+                      AppPageRoute(
                         builder: (_) => MainShellScreen(
                           themeNotifier: widget.themeNotifier,
                         ),

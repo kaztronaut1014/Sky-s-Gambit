@@ -1,4 +1,7 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import '../animations/animated_widgets.dart';
+import '../animations/app_motion.dart';
 import '../data/mock_ui_data.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
@@ -43,124 +46,137 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: AppSpacing.lg),
 
             // User Header Card
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              decoration: BoxDecoration(
-                color: c.bgSurface,
-                borderRadius: AppSpacing.brLg,
-                border: Border.all(color: c.borderDefault),
-              ),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 26,
-                    backgroundColor: c.brandSoft,
-                    child: Text(
-                      'MT',
-                      style: AppTypography.h2(c.brandPrimary),
+            StaggeredEntrance(
+              index: 0,
+              child: Container(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                decoration: BoxDecoration(
+                  color: c.bgSurface,
+                  borderRadius: AppSpacing.brLg,
+                  border: Border.all(color: c.borderDefault),
+                ),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 26,
+                      backgroundColor: c.brandSoft,
+                      child: Text(
+                        'MT',
+                        style: AppTypography.h2(c.brandPrimary),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          MockUiData.currentUserName,
-                          style: AppTypography.titleCard(c.textPrimary),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Khu vực: ${MockUiData.currentRegion}',
-                          style: AppTypography.caption(c.textSecondary),
-                        ),
-                      ],
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            MockUiData.currentUserName,
+                            style: AppTypography.titleCard(c.textPrimary),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Khu vực: ${MockUiData.currentRegion}',
+                            style: AppTypography.caption(c.textSecondary),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: AppSpacing.md),
 
             // 3 Metric Summary Boxes
-            Row(
-              children: [
-                const Expanded(
-                  child: _StatMetricCard(
-                    value: '68%',
-                    label: 'Độ chính xác',
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                const Expanded(
-                  child: _StatMetricCard(
-                    value: '22',
-                    label: 'Số phiên',
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: _StatMetricCard(
-                    value: '#14',
-                    label: 'Hạng tuần',
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const LeaderboardScreen(),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-
-            // Accuracy by Topic
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              decoration: BoxDecoration(
-                color: c.bgSurface,
-                borderRadius: AppSpacing.brLg,
-                border: Border.all(color: c.borderDefault),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            StaggeredEntrance(
+              index: 1,
+              child: Row(
                 children: [
-                  Text(
-                    'Độ chính xác theo chủ đề',
-                    style: AppTypography.titleCard(c.textPrimary),
+                  const Expanded(
+                    child: _StatMetricCard(
+                      value: '68%',
+                      label: 'Độ chính xác',
+                    ),
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  _TopicAccuracyBar(
-                    label: 'Mưa',
-                    percent: 0.75,
-                    color: c.topicRain,
+                  const SizedBox(width: AppSpacing.sm),
+                  const Expanded(
+                    child: _StatMetricCard(
+                      value: '22',
+                      label: 'Số phiên',
+                    ),
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  _TopicAccuracyBar(
-                    label: 'Nhiệt độ',
-                    percent: 0.62,
-                    color: c.topicTemp,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  _TopicAccuracyBar(
-                    label: 'PM2.5',
-                    percent: 0.58,
-                    color: c.topicAqi,
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: _StatMetricCard(
+                      value: '#14',
+                      label: 'Hạng tuần',
+                      onTap: () {
+                        Navigator.of(context).push(
+                          AppPageRoute(
+                            builder: (_) => const LeaderboardScreen(),
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: AppSpacing.md),
 
-            // Settings & Actions Group
-            Container(
-              decoration: BoxDecoration(
-                color: c.bgSurface,
-                borderRadius: AppSpacing.brLg,
-                border: Border.all(color: c.borderDefault),
+            // Accuracy by Topic
+            StaggeredEntrance(
+              index: 2,
+              child: Container(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                decoration: BoxDecoration(
+                  color: c.bgSurface,
+                  borderRadius: AppSpacing.brLg,
+                  border: Border.all(color: c.borderDefault),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Độ chính xác theo chủ đề',
+                      style: AppTypography.titleCard(c.textPrimary),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    _TopicAccuracyBar(
+                      label: 'Mưa',
+                      percent: 0.75,
+                      color: c.topicRain,
+                      delayMs: 120,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    _TopicAccuracyBar(
+                      label: 'Nhiệt độ',
+                      percent: 0.62,
+                      color: c.topicTemp,
+                      delayMs: 240,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    _TopicAccuracyBar(
+                      label: 'PM2.5',
+                      percent: 0.58,
+                      color: c.topicAqi,
+                      delayMs: 360,
+                    ),
+                  ],
+                ),
               ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+
+            // Settings & Actions Group
+            Material(
+              color: c.bgSurface,
+              shape: RoundedRectangleBorder(
+                borderRadius: AppSpacing.brLg,
+                side: BorderSide(color: c.borderDefault),
+              ),
+              clipBehavior: Clip.antiAlias,
               child: Column(
                 children: [
                   ListTile(
@@ -200,7 +216,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     onTap: () {
                       Navigator.of(context).push(
-                        MaterialPageRoute(
+                        AppPageRoute(
                           builder: (_) => const LeaderboardScreen(),
                         ),
                       );
@@ -240,7 +256,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     onTap: () {
                       Navigator.of(context).push(
-                        MaterialPageRoute(
+                        AppPageRoute(
                           builder: (_) => const AdminMiniScreen(),
                         ),
                       );
@@ -258,7 +274,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     onTap: () {
                       Navigator.of(context).push(
-                        MaterialPageRoute(
+                        AppPageRoute(
                           builder: (_) => AuthScreen(
                             themeNotifier: widget.themeNotifier,
                           ),
@@ -290,77 +306,116 @@ class _StatMetricCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: AppSpacing.brLg,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          vertical: AppSpacing.lg,
-          horizontal: AppSpacing.sm,
-        ),
-        decoration: BoxDecoration(
-          color: c.bgSurface,
-          borderRadius: AppSpacing.brLg,
-          border: Border.all(color: c.borderDefault),
-        ),
-        child: Column(
-          children: [
-            Text(
-              value,
-              style: AppTypography.h1(c.brandPrimary),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: AppTypography.caption(c.textSecondary),
-            ),
-          ],
+    return BounceTap(
+      enabled: onTap != null,
+      pressedScale: 0.94,
+      haptic: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: AppSpacing.brLg,
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            vertical: AppSpacing.lg,
+            horizontal: AppSpacing.sm,
+          ),
+          decoration: BoxDecoration(
+            color: c.bgSurface,
+            borderRadius: AppSpacing.brLg,
+            border: Border.all(color: c.borderDefault),
+          ),
+          child: Column(
+            children: [
+              Text(
+                value,
+                style: AppTypography.h1(c.brandPrimary),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: AppTypography.caption(c.textSecondary),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _TopicAccuracyBar extends StatelessWidget {
+class _TopicAccuracyBar extends StatefulWidget {
   final String label;
   final double percent;
   final Color color;
+  final int delayMs;
 
   const _TopicAccuracyBar({
     required this.label,
     required this.percent,
     required this.color,
+    this.delayMs = 0,
   });
+
+  @override
+  State<_TopicAccuracyBar> createState() => _TopicAccuracyBarState();
+}
+
+class _TopicAccuracyBarState extends State<_TopicAccuracyBar> {
+  double _target = 0;
+  Timer? _delayTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _delayTimer = Timer(Duration(milliseconds: widget.delayMs), () {
+      if (mounted) {
+        setState(() => _target = widget.percent);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _delayTimer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final pctInt = (percent * 100).round();
 
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: _target),
+      duration: AppMotion.slow,
+      curve: AppMotion.snappy,
+      builder: (context, animatedValue, _) {
+        final pctInt = (animatedValue * 100).round();
+        return Column(
           children: [
-            Text(label, style: AppTypography.body(c.textPrimary)),
-            Text(
-              '$pctInt%',
-              style: AppTypography.labelBadge(color).copyWith(fontSize: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(widget.label, style: AppTypography.body(c.textPrimary)),
+                Text(
+                  '$pctInt%',
+                  style: AppTypography.labelBadge(widget.color)
+                      .copyWith(fontSize: 12),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: LinearProgressIndicator(
+                value: animatedValue,
+                minHeight: 8,
+                backgroundColor: c.bgSurfaceAlt,
+                valueColor: AlwaysStoppedAnimation<Color>(widget.color),
+              ),
             ),
           ],
-        ),
-        const SizedBox(height: 6),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(999),
-          child: LinearProgressIndicator(
-            value: percent,
-            minHeight: 8,
-            backgroundColor: c.bgSurfaceAlt,
-            valueColor: AlwaysStoppedAnimation<Color>(color),
-          ),
-        ),
-      ],
+        );
+      },
     );
   }
 }

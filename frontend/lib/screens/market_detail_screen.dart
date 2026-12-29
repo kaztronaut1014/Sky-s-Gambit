@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../animations/animated_widgets.dart';
+import '../animations/app_motion.dart';
 import '../data/mock_ui_data.dart';
 import '../models/ui_models.dart';
 import '../theme/app_colors.dart';
@@ -92,82 +94,91 @@ class _MarketDetailScreenState extends State<MarketDetailScreen> {
           const SizedBox(height: AppSpacing.lg),
 
           // Research Bar Chart (5 days + threshold line)
-          ResearchBarChart(
-            points: m.recentBars,
-            threshold: m.thresholdValue,
-            unit: m.thresholdUnit,
-            title: 'Hồ sơ nghiên cứu · 5 ngày gần nhất (${m.thresholdUnit})',
-            sourceNote: 'Nguồn: ${m.dataSource}',
+          StaggeredEntrance(
+            index: 0,
+            child: ResearchBarChart(
+              points: m.recentBars,
+              threshold: m.thresholdValue,
+              unit: m.thresholdUnit,
+              title: 'Hồ sơ nghiên cứu · 5 ngày gần nhất (${m.thresholdUnit})',
+              sourceNote: 'Nguồn: ${m.dataSource}',
+            ),
           ),
           const SizedBox(height: AppSpacing.md),
 
           // Research brief text card
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            decoration: BoxDecoration(
-              color: c.bgSurface,
-              borderRadius: AppSpacing.brLg,
-              border: Border.all(color: c.borderDefault),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Quy tắc đối soát (PRD)',
-                  style: AppTypography.titleCard(c.textPrimary),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                _RuleBullet(label: 'Trạm / Khu vực', value: m.regionFull),
-                _RuleBullet(label: 'Khung giờ đo', value: m.timeframe),
-                _RuleBullet(
-                  label: 'Ngưỡng thắng',
-                  value:
-                      '> ${m.thresholdValue.toStringAsFixed(1).replaceAll('.', ',')} ${m.thresholdUnit} (tích lũy / đỉnh đo)',
-                ),
-                _RuleBullet(label: 'Nguồn chốt số liệu', value: m.dataSource),
-                const _RuleBullet(
-                  label: 'Chính sách hủy',
-                  value: 'VOID hoàn 100% điểm nếu trạm mất tín hiệu đo',
-                ),
-                const Divider(height: AppSpacing.xl),
-                Text(
-                  'Nhận định khí tượng ngắn',
-                  style: AppTypography.bodyStrong(c.textPrimary),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  m.researchNote,
-                  style: AppTypography.body(c.textSecondary),
-                ),
-              ],
+          StaggeredEntrance(
+            index: 1,
+            child: Container(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              decoration: BoxDecoration(
+                color: c.bgSurface,
+                borderRadius: AppSpacing.brLg,
+                border: Border.all(color: c.borderDefault),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Quy tắc đối soát (PRD)',
+                    style: AppTypography.titleCard(c.textPrimary),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  _RuleBullet(label: 'Trạm / Khu vực', value: m.regionFull),
+                  _RuleBullet(label: 'Khung giờ đo', value: m.timeframe),
+                  _RuleBullet(
+                    label: 'Ngưỡng thắng',
+                    value:
+                        '> ${m.thresholdValue.toStringAsFixed(1).replaceAll('.', ',')} ${m.thresholdUnit} (tích lũy / đỉnh đo)',
+                  ),
+                  _RuleBullet(label: 'Nguồn chốt số liệu', value: m.dataSource),
+                  const _RuleBullet(
+                    label: 'Chính sách hủy',
+                    value: 'VOID hoàn 100% điểm nếu trạm mất tín hiệu đo',
+                  ),
+                  const Divider(height: AppSpacing.xl),
+                  Text(
+                    'Nhận định khí tượng ngắn',
+                    style: AppTypography.bodyStrong(c.textPrimary),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    m.researchNote,
+                    style: AppTypography.body(c.textSecondary),
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: AppSpacing.md),
 
           // Optional Personal Note
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            decoration: BoxDecoration(
-              color: c.bgSurface,
-              borderRadius: AppSpacing.brLg,
-              border: Border.all(color: c.borderDefault),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AppTextField(
-                  label: 'Ghi chú cá nhân (tùy chọn)',
-                  hintText:
-                      'Ví dụ: Mây đối lưu dâng nhanh từ hướng Tây Nam lúc 13:00...',
-                  controller: _noteCtrl,
-                  maxLines: 2,
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  'Lưu lại lý do để tự đối chiếu khi có kết quả đối soát.',
-                  style: AppTypography.caption(c.textSecondary),
-                ),
-              ],
+          StaggeredEntrance(
+            index: 2,
+            child: Container(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              decoration: BoxDecoration(
+                color: c.bgSurface,
+                borderRadius: AppSpacing.brLg,
+                border: Border.all(color: c.borderDefault),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AppTextField(
+                    label: 'Ghi chú cá nhân (tùy chọn)',
+                    hintText:
+                        'Ví dụ: Mây đối lưu dâng nhanh từ hướng Tây Nam lúc 13:00...',
+                    controller: _noteCtrl,
+                    maxLines: 2,
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    'Lưu lại lý do để tự đối chiếu khi có kết quả đối soát.',
+                    style: AppTypography.caption(c.textSecondary),
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: AppSpacing.xxl),
@@ -296,39 +307,45 @@ class _BottomOddsChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: AppSpacing.brMd,
-      child: Container(
-        height: 48,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-        decoration: BoxDecoration(
-          color: selected ? c.brandSoft : c.bgSurfaceAlt,
-          borderRadius: AppSpacing.brMd,
-          border: Border.all(
-            color: selected ? c.brandPrimary : c.borderDefault,
-            width: 1.5,
+    return BounceTap(
+      pressedScale: 0.94,
+      haptic: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: AppSpacing.brMd,
+        child: AnimatedContainer(
+          duration: AppMotion.fast,
+          curve: AppMotion.snappy,
+          height: 48,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          decoration: BoxDecoration(
+            color: selected ? c.brandSoft : c.bgSurfaceAlt,
+            borderRadius: AppSpacing.brMd,
+            border: Border.all(
+              color: selected ? c.brandPrimary : c.borderDefault,
+              width: 1.5,
+            ),
           ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Flexible(
-              child: Text(
-                label,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.bodyStrong(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.bodyStrong(
+                    selected ? c.brandPrimary : c.textPrimary,
+                  ),
+                ),
+              ),
+              Text(
+                '${odds.toStringAsFixed(1)}×',
+                style: AppTypography.numericOdds(
                   selected ? c.brandPrimary : c.textPrimary,
                 ),
               ),
-            ),
-            Text(
-              '${odds.toStringAsFixed(1)}×',
-              style: AppTypography.numericOdds(
-                selected ? c.brandPrimary : c.textPrimary,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../animations/animated_widgets.dart';
+import '../animations/app_motion.dart';
 import '../data/mock_ui_data.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
@@ -43,7 +45,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
     if (_isRegister) {
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
+        AppPageRoute(
           builder: (_) => OnboardingRegionScreen(
             themeNotifier: widget.themeNotifier,
           ),
@@ -51,7 +53,7 @@ class _AuthScreenState extends State<AuthScreen> {
       );
     } else {
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
+        AppPageRoute(
           builder: (_) => MainShellScreen(
             themeNotifier: widget.themeNotifier,
           ),
@@ -73,19 +75,29 @@ class _AuthScreenState extends State<AuthScreen> {
           padding: const EdgeInsets.all(AppSpacing.xl),
           children: [
             const SizedBox(height: AppSpacing.sm),
-            // App Logo
+            // App Logo with gentle floating motion
             Center(
-              child: Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  color: c.brandPrimary,
-                  borderRadius: AppSpacing.brLg,
-                ),
-                child: const Icon(
-                  Icons.cloud_queue_rounded,
-                  color: Colors.white,
-                  size: 34,
+              child: FloatingBob(
+                distance: 5,
+                child: Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    color: c.brandPrimary,
+                    borderRadius: AppSpacing.brLg,
+                    boxShadow: [
+                      BoxShadow(
+                        color: c.brandPrimary.withValues(alpha: 0.28),
+                        blurRadius: 16,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.cloud_queue_rounded,
+                    color: Colors.white,
+                    size: 34,
+                  ),
                 ),
               ),
             ),
@@ -147,15 +159,23 @@ class _AuthScreenState extends State<AuthScreen> {
               obscureText: true,
             ),
 
-            if (_isRegister) ...[
-              const SizedBox(height: AppSpacing.md),
-              AppTextField(
-                label: 'Xác nhận mật khẩu',
-                hintText: 'Nhập lại mật khẩu',
-                controller: _confirmCtrl,
-                obscureText: true,
-              ),
-            ],
+            AnimatedSize(
+              duration: AppMotion.normal,
+              curve: AppMotion.snappy,
+              child: _isRegister
+                  ? Column(
+                      children: [
+                        const SizedBox(height: AppSpacing.md),
+                        AppTextField(
+                          label: 'Xác nhận mật khẩu',
+                          hintText: 'Nhập lại mật khẩu',
+                          controller: _confirmCtrl,
+                          obscureText: true,
+                        ),
+                      ],
+                    )
+                  : const SizedBox.shrink(),
+            ),
             const SizedBox(height: AppSpacing.xl),
 
             PrimaryButton(
@@ -213,20 +233,27 @@ class _AuthSegmentTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: AppSpacing.brSm,
-      child: Container(
-        height: 38,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: selected ? c.bgSurface : Colors.transparent,
-          borderRadius: AppSpacing.brSm,
-        ),
-        child: Text(
-          label,
-          style: AppTypography.bodyStrong(
-            selected ? c.textPrimary : c.textSecondary,
+    return BounceTap(
+      pressedScale: 0.95,
+      haptic: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: AppSpacing.brSm,
+        child: AnimatedContainer(
+          duration: AppMotion.fast,
+          curve: AppMotion.snappy,
+          height: 38,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: selected ? c.bgSurface : Colors.transparent,
+            borderRadius: AppSpacing.brSm,
+          ),
+          child: AnimatedDefaultTextStyle(
+            duration: AppMotion.fast,
+            style: AppTypography.bodyStrong(
+              selected ? c.textPrimary : c.textSecondary,
+            ),
+            child: Text(label),
           ),
         ),
       ),

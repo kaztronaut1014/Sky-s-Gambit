@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../animations/animated_widgets.dart';
+import '../animations/app_motion.dart';
 import '../data/mock_ui_data.dart';
 import '../models/ui_models.dart';
 import '../theme/app_colors.dart';
@@ -49,44 +51,47 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
-                  child: InkWell(
-                    borderRadius: AppSpacing.brSm,
-                    onTap: () async {
-                      final result = await Navigator.of(context).push<String>(
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              const OnboardingRegionScreen(isFromHome: true),
-                        ),
-                      );
-                      if (result != null && mounted) {
-                        setState(() => _selectedRegion = result);
-                      }
-                    },
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Khu vực theo dõi',
-                          style: AppTypography.caption(c.textSecondary),
-                        ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Flexible(
-                              child: Text(
-                                _selectedRegion,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.titleCard(c.textPrimary),
+                  child: BounceTap(
+                    pressedScale: 0.97,
+                    child: InkWell(
+                      borderRadius: AppSpacing.brSm,
+                      onTap: () async {
+                        final result = await Navigator.of(context).push<String>(
+                          AppPageRoute(
+                            builder: (_) =>
+                                const OnboardingRegionScreen(isFromHome: true),
+                          ),
+                        );
+                        if (result != null && mounted) {
+                          setState(() => _selectedRegion = result);
+                        }
+                      },
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Khu vực theo dõi',
+                            style: AppTypography.caption(c.textSecondary),
+                          ),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  _selectedRegion,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTypography.titleCard(c.textPrimary),
+                                ),
                               ),
-                            ),
-                            Icon(
-                              Icons.arrow_drop_down_rounded,
-                              color: c.textPrimary,
-                              size: 20,
-                            ),
-                          ],
-                        ),
-                      ],
+                              Icon(
+                                Icons.arrow_drop_down_rounded,
+                                color: c.textPrimary,
+                                size: 20,
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -95,77 +100,80 @@ class _HomeScreenState extends State<HomeScreen> {
                   onTap: widget.onOpenWalletTab,
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    IconButton(
-                      onPressed: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => const NotificationsScreen(),
-                          ),
-                        );
-                      },
-                      icon: Icon(
-                        Icons.notifications_none_rounded,
-                        color: c.textPrimary,
-                        size: 24,
-                      ),
-                    ),
-                    Positioned(
-                      right: 10,
-                      top: 10,
-                      child: Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: c.statusError,
-                          shape: BoxShape.circle,
+                BounceTap(
+                  pressedScale: 0.9,
+                  haptic: true,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      IconButton(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            AppPageRoute(
+                              builder: (_) => const NotificationsScreen(),
+                            ),
+                          );
+                        },
+                        icon: Icon(
+                          Icons.notifications_none_rounded,
+                          color: c.textPrimary,
+                          size: 24,
                         ),
                       ),
-                    ),
-                  ],
+                      Positioned(
+                        right: 9,
+                        top: 9,
+                        child: PulseDot(
+                          color: c.statusError,
+                          size: 7,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: AppSpacing.md),
 
             // Info Banner: Phiên mới mở lúc 06:00 mỗi ngày
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              decoration: BoxDecoration(
-                color: c.brandSoft,
-                borderRadius: AppSpacing.brMd,
-                border: Border.all(
-                  color: c.brandPrimary.withValues(alpha: 0.35),
+            StaggeredEntrance(
+              index: 0,
+              child: Container(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                decoration: BoxDecoration(
+                  color: c.brandSoft,
+                  borderRadius: AppSpacing.brMd,
+                  border: Border.all(
+                    color: c.brandPrimary.withValues(alpha: 0.35),
+                  ),
                 ),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.access_time_rounded,
-                    color: c.brandPrimary,
-                    size: 20,
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Phiên mới mở lúc 06:00 mỗi ngày',
-                          style: AppTypography.labelBadge(c.brandPrimary)
-                              .copyWith(fontSize: 12),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '3 phiên TP.HCM đang mở · Đọc dữ liệu trước khi chọn',
-                          style: AppTypography.caption(c.textSecondary),
-                        ),
-                      ],
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.access_time_rounded,
+                      color: c.brandPrimary,
+                      size: 20,
                     ),
-                  ),
-                ],
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Phiên mới mở lúc 06:00 mỗi ngày',
+                            style: AppTypography.labelBadge(c.brandPrimary)
+                                .copyWith(fontSize: 12),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '3 phiên TP.HCM đang mở · Đọc dữ liệu trước khi chọn',
+                            style: AppTypography.caption(c.textSecondary),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -185,9 +193,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   'Đang mở nhận dự đoán',
                   style: AppTypography.titleCard(c.textPrimary),
                 ),
-                Text(
-                  '${filteredMarkets.length} phiên',
-                  style: AppTypography.caption(c.textSecondary),
+                AnimatedSwitcher(
+                  duration: AppMotion.fast,
+                  child: Text(
+                    '${filteredMarkets.length} phiên',
+                    key: ValueKey(filteredMarkets.length),
+                    style: AppTypography.caption(c.textSecondary),
+                  ),
                 ),
               ],
             ),
@@ -202,31 +214,36 @@ class _HomeScreenState extends State<HomeScreen> {
                 onCtaTap: () => setState(() => _selectedTopic = null),
               )
             else
-              ...filteredMarkets.map(
-                (market) => Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                  child: MarketCard(
-                    market: market,
-                    selectedOptionIndex: 0,
-                    onCardTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => MarketDetailScreen(market: market),
-                        ),
-                      );
-                    },
-                    onOptionTap: (optionIndex) {
-                      if (market.status == MarketStatus.open) {
-                        ConfirmPredictionSheet.show(
-                          context,
-                          market: market,
-                          initialOptionIndex: optionIndex,
+              ...List.generate(filteredMarkets.length, (index) {
+                final market = filteredMarkets[index];
+                return StaggeredEntrance(
+                  key: ValueKey('${_selectedTopic?.name ?? 'all'}-${market.id}'),
+                  index: index,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                    child: MarketCard(
+                      market: market,
+                      selectedOptionIndex: 0,
+                      onCardTap: () {
+                        Navigator.of(context).push(
+                          AppPageRoute(
+                            builder: (_) => MarketDetailScreen(market: market),
+                          ),
                         );
-                      }
-                    },
+                      },
+                      onOptionTap: (optionIndex) {
+                        if (market.status == MarketStatus.open) {
+                          ConfirmPredictionSheet.show(
+                            context,
+                            market: market,
+                            initialOptionIndex: optionIndex,
+                          );
+                        }
+                      },
+                    ),
                   ),
-                ),
-              ),
+                );
+              }),
           ],
         ),
       ),

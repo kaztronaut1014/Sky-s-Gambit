@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../animations/animated_widgets.dart';
+import '../animations/app_motion.dart';
 import '../data/mock_ui_data.dart';
 import '../models/ui_models.dart';
 import '../theme/app_colors.dart';
@@ -64,68 +66,83 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           final item = _items[index];
           final (iconData, accentColor) = _visualForStatus(c, item.badgeType);
 
-          return Container(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            decoration: BoxDecoration(
-              color: item.unread ? c.brandSoft.withValues(alpha: 0.55) : c.bgSurface,
-              borderRadius: AppSpacing.brLg,
-              border: Border.all(
+          return StaggeredEntrance(
+            key: ValueKey(item.id),
+            index: index,
+            offset: const Offset(0, 16),
+            child: AnimatedContainer(
+              duration: AppMotion.normal,
+              curve: AppMotion.snappy,
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              decoration: BoxDecoration(
                 color: item.unread
-                    ? c.brandPrimary.withValues(alpha: 0.4)
-                    : c.borderDefault,
-              ),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: accentColor.withValues(alpha: 0.14),
-                    borderRadius: AppSpacing.brMd,
-                  ),
-                  child: Icon(iconData, color: accentColor, size: 20),
+                    ? c.brandSoft.withValues(alpha: 0.55)
+                    : c.bgSurface,
+                borderRadius: AppSpacing.brLg,
+                border: Border.all(
+                  color: item.unread
+                      ? c.brandPrimary.withValues(alpha: 0.4)
+                      : c.borderDefault,
                 ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              item.title,
-                              style: AppTypography.bodyStrong(c.textPrimary),
-                            ),
-                          ),
-                          Text(
-                            item.timeLabel,
-                            style: AppTypography.caption(c.textSecondary),
-                          ),
-                          if (item.unread) ...[
-                            const SizedBox(width: 6),
-                            Container(
-                              width: 8,
-                              height: 8,
-                              decoration: BoxDecoration(
-                                color: c.brandPrimary,
-                                shape: BoxShape.circle,
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: accentColor.withValues(alpha: 0.14),
+                      borderRadius: AppSpacing.brMd,
+                    ),
+                    child: Icon(iconData, color: accentColor, size: 20),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                item.title,
+                                style: AppTypography.bodyStrong(c.textPrimary),
                               ),
                             ),
+                            Text(
+                              item.timeLabel,
+                              style: AppTypography.caption(c.textSecondary),
+                            ),
+                            AnimatedSwitcher(
+                              duration: AppMotion.fast,
+                              transitionBuilder: (child, anim) =>
+                                  ScaleTransition(scale: anim, child: child),
+                              child: item.unread
+                                  ? Padding(
+                                      key: const ValueKey('unread-dot'),
+                                      padding: const EdgeInsets.only(left: 6),
+                                      child: PulseDot(
+                                        color: c.brandPrimary,
+                                        size: 7,
+                                      ),
+                                    )
+                                  : const SizedBox.shrink(
+                                      key: ValueKey('read-dot'),
+                                    ),
+                            ),
                           ],
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        item.body,
-                        style: AppTypography.body(c.textSecondary),
-                      ),
-                    ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          item.body,
+                          style: AppTypography.body(c.textSecondary),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           );
         },
